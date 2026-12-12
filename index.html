@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dolce Memoria">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Dolce Memoria – Italien à deux</title>
+<style>
+:root{--bg:#faf6ef;--fg:#2b2622;--card:#fff;--mut:#7a6f66;--g:#2e7d52;--r:#c8442f;--line:#e6ddd0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a17;--fg:#f1ebe2;--card:#2a2622;--mut:#a89c90;--g:#58b783;--r:#e8806c;--line:#3b352f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1a17;--fg:#f1ebe2;--card:#2a2622;--mut:#a89c90;--g:#58b783;--r:#e8806c;--line:#3b352f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif}
+#app{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:2rem;margin:.4em 0 0;text-align:center;color:var(--g)}
+.tag{text-align:center;color:var(--mut);margin:.2em 0 1.4em}
+.bar{display:flex;gap:8px;margin-bottom:14px}
+.pl{flex:1;display:flex;justify-content:space-between;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.pl.on{border-color:var(--g)}
+.pl span{font-weight:700;color:var(--g)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center;margin:12px 0;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.fr{font-size:1.35rem}
+.it{font-size:1.6rem;font-weight:700;color:var(--g)}
+.sub,.hint{color:var(--mut);margin:.3em 0;text-align:center}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--g);padding:12px 16px;width:100%;margin:5px 0;background:var(--card);color:var(--fg)}
+button.main{background:var(--g);color:#fff}
+button.ghost{border-color:var(--line);width:auto;align-self:center;padding:6px 14px}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.ok{border-color:var(--g)}.mid{border-color:#d9a22b}.ko{border-color:var(--r)}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+.names{display:flex;gap:8px;margin-bottom:16px}
+.ln{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.ln small{color:var(--mut);display:block}
+.ln b{color:var(--g)}
+.who{font-size:.85rem;color:var(--r);text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D=[["Bonjour (le matin)","Buongiorno"],["Enchanté(e)","Piacere"],["Comment vas-tu ?","Come stai?"],["Je t’aime","Ti amo"],["Tu me manques","Mi manchi"],["Où sont les toilettes ?","Dov’è il bagno?"],["Je voudrais un café","Vorrei un caffè"],["L’addition, s’il vous plaît","Il conto, per favore"],["Je ne comprends pas","Non capisco"],["Plus lentement, s’il vous plaît","Più piano, per favore"],["Quel beau paysage !","Che bel panorama!"],["On va à la plage ?","Andiamo in spiaggia?"],["J’ai faim","Ho fame"],["Tchin-tchin !","Cin cin!"],["Tu es magnifique","Sei bellissimo/a"],["Bonne nuit","Buonanotte"],["Où est la gare ?","Dov’è la stazione?"],["Combien ça coûte ?","Quanto costa?"]];
+const S=[
+{t:"Au restaurant",e:"🍝",c:"Vous arrivez dans une trattoria sans réservation, un soir d’été. Vous avez très faim !",roles:["Le serveur","Le client"],l:[[0,"Buonasera! Avete prenotato?","Bonsoir ! Avez-vous réservé ?"],[1,"No, cerchiamo un tavolo per due.","Non, nous cherchons une table pour deux."],[0,"Cosa prendete da bere?","Que prenez-vous à boire ?"],[1,"Acqua e due calici di vino rosso.","De l’eau et deux verres de vin rouge."],[1,"Il conto, per favore. Era delizioso!","L’addition, s’il vous plaît. C’était délicieux !"]]},
+{t:"À l’hôtel",e:"🏨",c:"Vous arrivez à l’hôtel après un long voyage et vous voulez récupérer votre chambre.",roles:["Le réceptionniste","Le voyageur"],l:[[0,"Buongiorno! Come posso aiutarvi?","Bonjour ! Comment puis-je vous aider ?"],[1,"Abbiamo una prenotazione a nome Rossi.","Nous avons une réservation au nom de Rossi."],[0,"Ecco la chiave della camera.","Voici la clé de la chambre."],[1,"A che ora è la colazione?","À quelle heure est le petit-déjeuner ?"],[0,"Dalle sette alle dieci.","De sept heures à dix heures."]]},
+{t:"Au marché",e:"🍅",c:"Un matin de marché à Bologne : vous voulez faire le plein de légumes frais.",roles:["Le vendeur","Le client"],l:[[0,"Dica pure!","Je vous écoute !"],[1,"Vorrei un chilo di pomodori.","Je voudrais un kilo de tomates."],[0,"Altro?","Autre chose ?"],[1,"Quanto costa tutto?","Combien ça coûte en tout ?"],[0,"Sono otto euro.","Ça fait huit euros."]]},
+{t:"Rencontre à Rome",e:"💘",c:"Dans un café bondé de Rome, une seule place est libre, à côté de quelqu’un d’intéressant.",roles:["Le premier","Le second"],l:[[0,"Scusa, è libero questo posto?","Excuse-moi, cette place est libre ?"],[1,"Certo, siediti pure!","Bien sûr, assieds-toi !"],[0,"Come ti chiami?","Comment tu t’appelles ?"],[1,"Mi chiamo Alex, e tu?","Je m’appelle Alex, et toi ?"],[0,"Vuoi un caffè con me?","Tu veux un café avec moi ?"]]},
+{t:"À la gare",e:"🚆",c:"Vous êtes à Florence et voulez deux billets pour Venise, mais le train a du retard.",roles:["Le guichetier","Le voyageur"],l:[[0,"Buongiorno, dica!","Bonjour, je vous écoute !"],[1,"Due biglietti per Venezia, per favore.","Deux billets pour Venise, s’il vous plaît."],[0,"Il treno parte dal binario cinque.","Le train part de la voie cinq."],[1,"Il treno è in ritardo?","Le train est-il en retard ?"],[0,"Sì, di venti minuti.","Oui, de vingt minutes."]]},
+{t:"À la pharmacie",e:"💊",c:"Vous avez mal à la tête depuis ce matin et entrez dans une pharmacie pour vous soulager.",roles:["Le pharmacien","Le client"],l:[[0,"Buongiorno, cosa le serve?","Bonjour, de quoi avez-vous besoin ?"],[1,"Ho mal di testa da stamattina.","J’ai mal à la tête depuis ce matin."],[0,"Ha la febbre?","Avez-vous de la fièvre ?"],[1,"No, solo un po’ di stanchezza.","Non, juste un peu de fatigue."],[0,"Prenda questa compressa dopo mangiato.","Prenez ce comprimé après le repas."]]},
+{t:"En taxi",e:"🚕",c:"Il est tard, il pleut, et vous devez rejoindre votre hôtel en taxi.",roles:["Le chauffeur","Le passager"],l:[[0,"Buonasera, dove vi porto?","Bonsoir, où vous emmène-je ?"],[1,"All’hotel Aurora, per favore.","À l’hôtel Aurora, s’il vous plaît."],[0,"Ci vogliono circa dieci minuti.","Il faut environ dix minutes."],[1,"Quanto verrà a costare?","Combien cela va-t-il coûter ?"],[0,"Quindici euro, più o meno.","Quinze euros, environ."]]},
+{t:"Dîner chez des amis",e:"🍷",c:"Des amis italiens vous invitent à dîner chez eux. Vous apportez une bouteille de vin.",roles:["L’hôte","L’invité"],l:[[0,"Benvenuti! Entrate, prego!","Bienvenue ! Entrez, je vous en prie !"],[1,"Grazie dell’invito! Abbiamo portato del vino.","Merci de l’invitation ! Nous avons apporté du vin."],[0,"Che pensiero gentile! Vi piace la lasagna?","Quelle gentille attention ! Vous aimez les lasagnes ?"],[1,"Sì, adoro la lasagna!","Oui, j’adore les lasagnes !"],[0,"Allora, a tavola!","Alors, à table !"]]}];
+let P=[{n:"Moi",s:0,l:2},{n:"Toi",s:0,l:2}],scr="home",deck=[],i=0,rev=false,turn=0,sc=0,li=0,swap=0,ph="study",cur=-1,CUR="";
+const $=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const hint=t=>t.replace(/\p{L}+/gu,w=>w[0]+"_".repeat(w.length-1));
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function setN(k,v){P[k].n=v||("Joueur "+(k+1))}
+function setL(k,v){P[k].l=v;render()}
+function home(){scr="home";render()}
+function startCards(){P.forEach(p=>p.s=0);deck=shuf(D);i=0;rev=false;turn=0;scr="cards";render()}
+function scenes(){scr="scenes";render()}
+function openScene(k){P.forEach(p=>p.s=0);sc=k;swap=0;ph="study";li=0;rev=false;scr="play";render()}
+function rv(){rev=true;render()}
+function pts(n){P[turn].s+=n;if(n==0)deck.push(deck[i]);i++;turn=1-turn;rev=false;render()}
+function go(){ph="act";li=0;rev=false;render()}
+function pj(n){const line=S[sc].l[li];P[(line[0]+swap)%2].s+=n;li++;rev=false;if(li>=S[sc].l.length)ph="done";render()}
+function again(){swap=1-swap;ph="act";li=0;rev=false;render()}
+function sl(k){say(S[sc].l[k][1])}
+function bar(){return `<div class="bar">${P.map((p,k)=>`<div class="pl ${cur===k?"on":""}"><b>${esc(p.n)} ${p.l==1?"🌱":"🚀"}</b><span>${p.s}</span></div>`).join("")}</div>`}
+function judge(fn,who){return `<p class="hint">${esc(who)} valide :</p><div class="row"><button class="ok" onclick="${fn}(2)">✅ Réussi +2</button><button class="mid" onclick="${fn}(1)">🤏 Presque +1</button><button class="ko" onclick="${fn}(0)">🔁 À revoir</button></div>`}
+function render(){
+ let h="";cur=-1;
+ if(scr=="home"){
+  h=`<h1>Dolce Memoria</h1><p class="tag">L’italien à deux, phrase après phrase 🇮🇹</p>
+  <div class="names"><input value="${esc(P[0].n)}" oninput="setN(0,this.value)" aria-label="Prénom du joueur 1"><input value="${esc(P[1].n)}" oninput="setN(1,this.value)" aria-label="Prénom du joueur 2"></div>
+  ${P.map((p,k)=>`<div class="ln"><b>${esc(p.n)}</b><div class="row"><button class="${p.l==1?"main":""}" onclick="setL(${k},1)">🌱 Découverte</button><button class="${p.l==2?"main":""}" onclick="setL(${k},2)">🚀 Voyageur</button></div></div>`).join("")}
+  <p class="hint">Découverte : on lit le modèle et on répète. Voyageur : tout de mémoire.</p>
+  <button class="main" onclick="startCards()">🃏 Cartes mémoire</button>
+  <button class="main" onclick="scenes()">🎭 Jeux de rôle</button>`;
+ } else if(scr=="scenes"){
+  h=`<h1>Choisissez une scène</h1><p class="tag">Chacun joue un rôle, puis vous échangez.</p>`+S.map((s,k)=>`<button onclick="openScene(${k})" style="text-align:left">${s.e} <b>${s.t}</b><br><small style="color:var(--mut)">${s.c}</small></button>`).join("")+`<button class="ghost" onclick="home()">← Accueil</button>`;
+ } else if(scr=="cards"){
+  if(i>=deck.length){
+   const w=P[0].s==P[1].s?"Égalité parfaite !":(P[0].s>P[1].s?P[0].n:P[1].n)+" l’emporte !";
+   h=`${bar()}<div class="card"><div class="it">Bravissimi ! 🎉</div><div class="fr">${esc(w)}</div></div><button class="main" onclick="startCards()">Rejouer</button><button onclick="home()">Accueil</button>`;
+  } else {
+   const c=deck[i];cur=turn;CUR=c[1];
+   h=`${bar()}<p class="hint">Tour de <b>${esc(P[turn].n)}</b> · carte ${i+1}/${deck.length}</p>
+   <div class="card"><div class="fr">${c[0]}</div>${rev?`<div class="it">${c[1]}</div><button class="ghost" onclick="say(CUR)">🔊 Écouter</button>`:`<p class="sub">${P[turn].l==1?"Indice : <b>"+hint(c[1])+"</b>":"Dis-le en italien, de mémoire !"}</p>`}</div>`
+   +(rev?judge("pts",P[1-turn].n):`<button class="main" onclick="rv()">Retourner la carte</button>`)+`<button class="ghost" onclick="home()">Quitter</button>`;
+  }
+ } else if(scr=="play"){
+  const s=S[sc];
+  if(ph=="study"){
+   h=`<h1>${s.e} ${s.t}</h1><p class="tag"><b>${esc(P[0].n)}</b> : ${s.roles[0]} · <b>${esc(P[1].n)}</b> : ${s.roles[1]}</p><div class="ln"><span class="who">Situation</span><br>${s.c}</div><p class="hint">Lisez et écoutez, puis les phrases seront cachées.</p>`
+   +s.l.map((x,k)=>`<div class="ln"><span class="who">${s.roles[x[0]]}</span><br><b>${x[1]}</b> <button class="ghost" onclick="sl(${k})" aria-label="Écouter">🔊</button><small>${x[2]}</small></div>`).join("")
+   +`<button class="main" onclick="go()">Je me lance !</button><button class="ghost" onclick="scenes()">← Scènes</button>`;
+  } else if(ph=="act"){
+   const x=s.l[li],sp=(x[0]+swap)%2;cur=sp;CUR=x[1];const sh=rev||P[sp].l==1;
+   const prev=li>0?s.l[li-1]:null;
+   h=`${bar()}<p class="hint">${s.e} ${s.t} · réplique ${li+1}/${s.l.length}</p>`
+   +(prev&&prev[0]!=x[0]?`<div class="ln"><span class="who">${s.roles[prev[0]]}</span><br><b>${prev[1]}</b></div>`:"")
+   +`<div class="card"><span class="who">${esc(P[sp].n)} · ${s.roles[x[0]]}</span><div class="fr">${x[2]}</div>${sh?`<div class="it">${x[1]}</div><button class="ghost" onclick="say(CUR)">🔊 Écouter</button>`:`<p class="sub">Réponds en italien, de mémoire !</p>`}</div>`
+   +(sh?judge("pj",P[1-sp].n):`<button class="main" onclick="rv()">Révéler la réplique</button>`);
+  } else {
+   h=`${bar()}<div class="card"><div class="it">Scena finita ! 🎬</div><div class="fr">Bien joué à tous les deux.</div></div><button class="main" onclick="again()">Rejouer en échangeant les rôles</button><button onclick="scenes()">Autres scènes</button><button class="ghost" onclick="home()">Accueil</button>`;
+  }
+ }
+ $.innerHTML=h;
+}
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
